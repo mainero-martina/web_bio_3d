@@ -52,12 +52,6 @@ export default function Negatoscopio({ parte, ventana, children, onCerrar }) {
   return (
     <div className="sala" onClick={onCerrar}>
       <div className="nega" role="dialog" aria-modal="true" aria-label={`Negatoscopio: ${PLACAS[parte].nombre.toLowerCase()}`} onClick={(e) => e.stopPropagation()}>
-        <div className="nega-tope">
-          <span />
-          <button type="button" className="interruptor" onClick={onCerrar} autoFocus>
-            <b /> apagar
-          </button>
-        </div>
         <div className="bahias">
           <div className="bahia"><Placa parte={parte} /></div>
           <div className="bahia bahia-win">

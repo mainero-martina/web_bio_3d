@@ -76,14 +76,9 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--linea
 /* ---------- negatoscopio ---------- */
 .sala { position: absolute; inset: 0; z-index: 10; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: rgba(0, 0, 0, .72); padding: 2.5vh 2vw; animation: aparecer .4s ease }
 @keyframes aparecer { from { opacity: 0 } }
-.nega { position: relative; width: min(1500px, 100%); height: min(940px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 14px 14px; border-radius: 6px;
+.nega { position: relative; width: min(1500px, 100%); height: min(940px, 100%); display: grid; grid-template-rows: minmax(0, 1fr); padding: 14px; border-radius: 6px;
   background: linear-gradient(180deg, #3a4042, #23282a 40%, #1b1f20); box-shadow: 0 0 0 1px #4a5154, 0 0 90px rgba(190, 225, 240, .22), 0 40px 80px rgba(0, 0, 0, .8); animation: bajar .5s cubic-bezier(.2, .8, .2, 1) }
 @keyframes bajar { from { transform: translateY(-24px) } }
-.nega-tope { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .22em; color: #8d989c }
-.interruptor { display: inline-flex; align-items: center; gap: 8px; background: #111516; border: 1px solid #4a5154; border-radius: 3px; padding: 4px 10px 4px 6px; color: #c7d2d6; font-size: 11px; letter-spacing: .12em; text-transform: uppercase }
-.interruptor b { width: 22px; height: 12px; border-radius: 6px; background: #7cf05a; box-shadow: 0 0 8px #7cf05a; position: relative }
-.interruptor b::after { content: ""; position: absolute; right: 1px; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: #e9efe9 }
-.interruptor:hover { border-color: var(--vena) }
 .bahias { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); grid-template-rows: minmax(0, 1fr); gap: 10px; min-height: 0 }
 /* la luz: panel blanco frío con tubos fluorescentes detrás, se prende parpadeando */
 .bahia { position: relative; min-height: 0; padding: 22px 18px 18px; border-radius: 2px; border: 1px solid #0d1011;
