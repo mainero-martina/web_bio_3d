@@ -1,0 +1,401 @@
+/* La morgue ocupa toda la pantalla; encima van el título, la ayuda y el negatoscopio.
+   Página de un solo tono: oscuro. */
+:root {
+  --negro: #050606;
+  --panel: #0c0f0f;
+  --linea: #262c2a;
+  --texto: #d9ddd8;
+  --tenue: #7d847f;
+  --hueso: #f2f4f0;
+  --vena: #ff4a52;
+  --cable: #5b86ff;
+  --fosforo: #7cf05a;
+  --f-fig: "Archivo Black", "Arial Black", sans-serif;
+  --f-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-texto: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+* { box-sizing: border-box }
+html, body, #root { height: 100%; margin: 0 }
+body { background: var(--negro); color: var(--texto); font-family: var(--f-mono); font-size: 13px; overflow: hidden }
+a { color: var(--vena) }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--vena); outline-offset: 3px }
+kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--linea); border-bottom-width: 2px; padding: 0 4px; margin: 0 1px; border-radius: 3px; color: var(--texto) }
+
+/* ---------- escena ---------- */
+.app { position: fixed; inset: 0; overflow: hidden }
+.mesa { position: absolute; inset: 0 }
+.mesa canvas { display: block; width: 100%; height: 100% }
+.mesa.sin-3d { background: radial-gradient(ellipse 50% 35% at 50% 62%, #3a3c38, #050606 70%) }
+.oscuridad { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 2.5s ease; z-index: 3 }
+.app.dormida .oscuridad { opacity: .86 }
+
+/* ---------- máquina ---------- */
+.maquina { position: absolute; z-index: 2; user-select: none; -webkit-user-select: none }
+.maquina .cuerpo { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 18px 22px rgba(0, 0, 0, .55)) }
+.espejo { position: absolute; image-rendering: pixelated; pointer-events: none; box-shadow: 0 0 18px rgba(124, 240, 90, .12) }
+.app.dormida .maquina, .app.dormida .etq { opacity: 0; transition: opacity 1.2s ease .6s }
+.pantalla-grande { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 8; transform-origin: 0 0; background: #0f141e; overflow: hidden; box-shadow: 0 0 60px rgba(124, 240, 90, .25) }
+.pantalla-grande canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated }
+.pantalla-grande .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 2px, transparent 2px 5px); mix-blend-mode: multiply }
+.app.dormida .titulo, .app.dormida .reposo { z-index: 9; text-shadow: 0 1px 2px #000 }
+
+.punto { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 0; background: none; padding: 0; z-index: 3 }
+.punto span { position: absolute; inset: 8px; border-radius: 50%; background: var(--hueso); box-shadow: 0 0 0 0 rgba(242, 244, 240, .6); animation: latido .9s infinite }
+.punto.rojo span { background: var(--vena) }
+.punto:hover span { transform: scale(1.4) }
+@keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(242, 244, 240, .55) } 33% { box-shadow: 0 0 0 9px rgba(242, 244, 240, 0) } 100% { box-shadow: 0 0 0 0 rgba(242, 244, 240, 0) } }
+
+.etq { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 2 }
+.etq .guia { position: absolute; left: 0; top: 0 }
+.etq-txt { position: absolute; transform: translate(0, -100%); padding-bottom: 6px; white-space: nowrap; font-size: 12px; line-height: 1.45; color: #c9cec8 }
+.etq.izq .etq-txt { transform: translate(-100%, -100%); text-align: right }
+.etq-txt b { display: block; font-family: var(--f-fig); font-weight: 400; font-size: 11px; letter-spacing: .12em; color: var(--hueso) }
+.etq-txt span, .etq-txt i { display: block; font-style: normal }
+.etq-txt i { color: var(--vena) }
+
+/* ---------- interfaz sobre la mesa ---------- */
+.titulo { position: absolute; left: max(32px, env(safe-area-inset-left)); top: 32px; z-index: 5 }
+.titulo h1 { margin: 0; font-family: var(--f-fig); font-weight: 400; font-size: clamp(30px, 3.6vw, 52px); line-height: 1; letter-spacing: .22em; color: #e8ebe6 }
+.titulo p { margin: 12px 0 0; color: var(--tenue); letter-spacing: .12em }
+.reposo { position: absolute; right: max(32px, env(safe-area-inset-right)); top: 34px; text-align: right; line-height: 1.55; color: var(--tenue); z-index: 5 }
+.reposo b { color: var(--texto); font-weight: 400 }
+.ayuda { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; font-size: 11.5px; color: #59605b; white-space: nowrap; z-index: 5 }
+.app.dormida .ayuda, .app.dormida .visitante, .app.dormida 
+.visitante { position: absolute; left: max(32px, env(safe-area-inset-left)); bottom: 52px; width: 250px; font-size: 12.5px; line-height: 1.55; color: #9aa19b; z-index: 5 }
+.visitante h3 { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--linea); font-weight: 400; font-size: 13px; color: #e8ebe6; letter-spacing: .04em }
+.visitante .r { display: flex; justify-content: space-between; gap: 12px }
+.visitante .r span:last-child { color: #e8ebe6; font-variant-numeric: tabular-nums }
+.visitante p { margin: 10px 0 4px; color: var(--vena) }
+.visitante small { color: #4b514d }
+
+
+/* ---------- negatoscopio ---------- */
+.sala { position: absolute; inset: 0; z-index: 10; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: rgba(0, 0, 0, .72); padding: 2.5vh 2vw; animation: aparecer .4s ease }
+@keyframes aparecer { from { opacity: 0 } }
+.nega { position: relative; width: min(1500px, 100%); height: min(940px, 100%); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 14px 14px; border-radius: 6px;
+  background: linear-gradient(180deg, #3a4042, #23282a 40%, #1b1f20); box-shadow: 0 0 0 1px #4a5154, 0 0 90px rgba(190, 225, 240, .22), 0 40px 80px rgba(0, 0, 0, .8); animation: bajar .5s cubic-bezier(.2, .8, .2, 1) }
+@keyframes bajar { from { transform: translateY(-24px) } }
+.nega-tope { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .22em; color: #8d989c }
+.interruptor { display: inline-flex; align-items: center; gap: 8px; background: #111516; border: 1px solid #4a5154; border-radius: 3px; padding: 4px 10px 4px 6px; color: #c7d2d6; font-size: 11px; letter-spacing: .12em; text-transform: uppercase }
+.interruptor b { width: 22px; height: 12px; border-radius: 6px; background: #7cf05a; box-shadow: 0 0 8px #7cf05a; position: relative }
+.interruptor b::after { content: ""; position: absolute; right: 1px; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: #e9efe9 }
+.interruptor:hover { border-color: var(--vena) }
+.bahias { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); grid-template-rows: minmax(0, 1fr); gap: 10px; min-height: 0 }
+/* la luz: panel blanco frío con tubos fluorescentes detrás, se prende parpadeando */
+.bahia { position: relative; min-height: 0; padding: 22px 18px 18px; border-radius: 2px; border: 1px solid #0d1011;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .0) 0 9%, rgba(255, 255, 255, .5) 12%, rgba(255, 255, 255, 0) 15%), radial-gradient(120% 90% at 50% 45%, #f4fbfd, #d9e7ec 70%, #bfd0d6);
+  animation: tubo 1.1s steps(1) both }
+.bahia + .bahia { animation-delay: .25s }
+@keyframes tubo { 0% { filter: brightness(.15) } 12% { filter: brightness(1) } 18% { filter: brightness(.3) } 26% { filter: brightness(1) } 34% { filter: brightness(.55) } 40%, 100% { filter: brightness(1) } }
+.placa { position: relative; height: 100%; border-radius: 2px; background: rgba(9, 18, 23, .93); box-shadow: inset 0 0 40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(10, 20, 26, .6); color: #cfe0e6 }
+.clip { position: absolute; top: -14px; width: 46px; height: 20px; border-radius: 3px 3px 2px 2px; background: linear-gradient(180deg, #b8c1c4, #6f787b); box-shadow: 0 2px 3px rgba(0, 0, 0, .5); z-index: 2 }
+.clip.c1 { left: 18% } .clip.c2 { right: 18% }
+
+.rx { display: grid; grid-template-rows: 1fr; padding: 18px 16px; overflow: hidden }
+.rx-img { position: relative; min-height: 0; display: grid; place-items: center; container-type: size }
+.rx-cuadro { position: relative; width: min(100cqw, calc(100cqh * var(--r))); aspect-ratio: var(--r) }
+.rx-cuadro img { width: 100%; height: 100%; display: block; mix-blend-mode: screen; filter: contrast(1.05) }
+.marcador { position: absolute; left: 22px; top: 22px; z-index: 1; font-family: var(--f-fig); font-size: 20px; color: #e7f3f7; border: 2px solid #e7f3f7; padding: 0 5px; line-height: 1.2; opacity: .85 }
+.marca { position: absolute; width: 0; height: 0 }
+.marca i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border: 1.5px solid #ff6a70; border-radius: 50% }
+.marca span { position: absolute; left: 12px; top: -8px; white-space: nowrap; font-size: 11.5px; letter-spacing: .04em; color: #f2f8fa; background: rgba(9, 18, 23, .75); padding: 1px 6px }
+.marca.der span { left: auto; right: 12px }
+.oculto { position: absolute; border: 1.5px dashed #7fb2ff; background: rgba(127, 178, 255, .08) }
+.oculto span { position: absolute; left: 0; top: calc(100% + 4px); white-space: nowrap; font-size: 11px; color: #a9c8ff; background: rgba(9, 18, 23, .8); padding: 1px 6px }
+.rx figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding-top: 10px; margin-top: 8px; border-top: 1px solid rgba(207, 224, 230, .18); font-size: 10.5px; letter-spacing: .16em; color: #9fb6bf }
+
+/* ---------- ventana estilo Windows 98, sobre la caja de luz ---------- */
+@font-face { font-family: "MS Sans 98"; src: url("./fonts/ms_sans_serif.woff2") format("woff2"); font-weight: 400 }
+@font-face { font-family: "MS Sans 98"; src: url("./fonts/ms_sans_serif_bold.woff2") format("woff2"); font-weight: 700 }
+.bahia-win { display: grid; grid-template-rows: minmax(0, 1fr); padding: 30px 26px 26px 34px; overflow: hidden }
+.win {
+  --cara: #c0c0c0; --luz: #ffffff; --luz2: #dfdfdf; --sombra: #808080; --osc: #0a0a0a;
+  --alto: inset -1px -1px var(--osc), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2);
+  --hundido: inset -1px -1px var(--luz), inset 1px 1px var(--sombra), inset -2px -2px var(--luz2), inset 2px 2px var(--osc);
+  position: relative; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-height: 0; height: 100%; padding: 3px;
+  background: var(--cara); box-shadow: var(--alto), 6px 8px 0 rgba(0, 0, 0, .28); color: #000;
+  font-family: "MS Sans 98", Tahoma, "Segoe UI", sans-serif; font-size: 11px; line-height: 1.45; -webkit-font-smoothing: none;
+  animation: abrirVentana .18s steps(3) both .35s }
+@keyframes abrirVentana { from { transform: scale(.2); opacity: 0 } }
+.win.max { transform: none }
+.bahias:has(.win.max) { grid-template-columns: minmax(0, 1fr) }
+.win.min { align-self: end; grid-template-rows: auto; height: auto }
+.bahias:has(.win.max) .bahia:first-child { display: none }
+.win-titulo { display: flex; align-items: center; gap: 4px; padding: 3px 3px 3px 4px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700; user-select: none }
+.win-icono { width: 16px; height: 16px; flex: none; background:
+  radial-gradient(circle at 35% 45%, #fff 0 2px, #6ce04a 2px 4px, transparent 4px), radial-gradient(circle at 70% 45%, #fff 0 2px, #6ce04a 2px 4px, transparent 4px), #101722;
+  box-shadow: inset 0 0 0 1px #c0c0c0 }
+.win-nombre { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .2px }
+.win-ctrl { display: flex; gap: 2px }
+.win-ctrl button { width: 16px; height: 14px; padding: 0; border: 0; background: var(--cara); box-shadow: var(--alto); display: grid; place-items: center; cursor: default }
+.win-ctrl button:active { box-shadow: var(--hundido) }
+.win-ctrl button + button + button { margin-left: 2px }
+.win-ctrl i { display: block; position: relative }
+.i-min { width: 6px; height: 2px; background: #000; margin-top: 6px }
+.i-max { width: 9px; height: 8px; box-shadow: inset 0 2px #000, inset 0 0 0 1px #000 }
+.i-rest { width: 8px; height: 7px; box-shadow: inset 0 2px #000, inset 0 0 0 1px #000; transform: translate(1px, 1px) }
+.i-x { width: 8px; height: 7px; background: linear-gradient(45deg, transparent 44%, #000 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #000 44% 56%, transparent 56%) }
+.win-menu { display: flex; gap: 2px; padding: 2px 0 3px; }
+.win-menu span { padding: 1px 6px }
+.win-menu span:hover { background: #000080; color: #fff }
+.win-cuerpo { min-height: 0; overflow: auto; margin: 0 1px; padding: 14px 16px 20px; background: var(--cara); box-shadow: var(--hundido); scrollbar-color: var(--cara) #e3e3e3 }
+.win-estado { display: flex; gap: 2px; margin-top: 2px }
+.win-estado span { flex: 1; padding: 2px 6px; box-shadow: inset -1px -1px var(--luz), inset 1px 1px var(--sombra) }
+.win-estado span + span { flex: 0 0 auto }
+
+/* contenido de las secciones dentro de la ventana */
+.win { --texto: #000; --tenue: #404040; --linea: #808080; --hueso: #000; --negro: #000; --vena: #a00000; --cable: #000080 }
+.win section.wrap { padding: 0 }
+.win .sec-head { gap: 4px; margin-bottom: 14px; max-width: none }
+.win .kicker { font-family: inherit; font-size: 11px; letter-spacing: 0; text-transform: none; color: #808080 }
+.win .sec-head h2, .win h2 { font-family: inherit; font-weight: 700; font-size: 18px; letter-spacing: 0; color: #000; line-height: 1.2 }
+.win .sec-head p, .win p, .win li { color: #000; font-size: 11px; max-width: 70ch }
+.win h3 { font-family: inherit !important; font-weight: 700; font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; color: #000; margin: 0 0 6px }
+.win a { color: #0000ee }
+.win code { font-family: "Courier New", monospace; font-size: 12px; background: none; padding: 0; color: #000 }
+.win kbd { color: #000; background: var(--cara); box-shadow: var(--alto); border: 0; padding: 0 4px; font-family: inherit }
+.win .btn, .win .key, .win .touch, .win .flist button, .win .cerebro button, .win button.btn, .win .vbar .btn {
+  background: var(--cara); color: #000; border: 0; border-radius: 0; box-shadow: var(--alto); font-family: inherit; font-size: 11px; padding: 4px 12px; min-width: 75px; text-decoration: none }
+.win .btn:active, .win .key:active, .win .touch:active { box-shadow: var(--hundido) }
+.win .btn[aria-pressed="true"] { box-shadow: var(--hundido); background: #dfdfdf; color: #000 }
+.win .btn:focus-visible, .win .key:focus-visible, .win .touch:focus-visible { outline: 1px dotted #000; outline-offset: -5px }
+.win .dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 32px); gap: 3px }
+.win .key { border-radius: 0; min-width: 0; padding: 0; font-size: 12px }
+.win .key:hover, .win .touch:hover { border: 0 }
+.win .touch { border-radius: 0; padding: 6px 10px; text-align: left }
+.win .touch b { color: #000080 }
+.win .touch span { color: #000; font-weight: 700 } .win .touch small { color: #404040 }
+.win .controls { font-family: inherit }
+.win .controls h3, .win .twin h3 { font-size: 11px; letter-spacing: 0; text-transform: none; color: #000 }
+/* marcos con título, como los "group box" de Windows */
+.win .twin > div, .win .lic > div { position: relative; border: 0; padding: 14px 10px 10px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #808080, inset 2px 2px #fff; background: none }
+.win .twin { font-family: inherit; gap: 10px }
+.win .twin h3, .win .lic h4 { position: absolute; top: -7px; left: 8px; background: var(--cara); padding: 0 3px; margin: 0; font-family: inherit; font-weight: 400; font-size: 11px; letter-spacing: 0; text-transform: none; color: #000 }
+.win .lic { gap: 18px; margin-top: 22px }
+/* campos blancos hundidos */
+.win .glassframe, .win .diagram, .win .tbl, .win .files, .win pre.code, .win .mini, .win .monitor, .win .flist, .win .ficha-obra { border: 0; box-shadow: var(--hundido); background: #fff }
+.win .glassframe { background: #000; padding: 4px }
+.win .bezel { padding: 0 }
+.win .status { color: #c0c0c0; padding: 4px 4px 2px }
+.win .mini { background: #000; padding: 3px }
+.win .monitor { background: #000; color: #c0c0c0; font-family: "Courier New", monospace; font-size: 12px; padding: 6px 8px }
+.win .monitor .t { color: #808080 } .win .monitor .src { color: #ffff55 }
+.win .diagram { padding: 4px }
+.win .diagram text { fill: #000; font-family: "MS Sans 98", Tahoma, sans-serif; font-size: 11px }
+.win .diagram .m { fill: #404040 }
+.win .diagram rect.n { fill: #fff; stroke: #000 }
+.win .diagram rect.h { fill: #ffffe1; stroke: #000 }
+.win .diagram path { stroke: #000; stroke-width: 1 }
+.win table { font-size: 11px; background: #fff }
+.win th { font-family: inherit; font-size: 11px; letter-spacing: 0; text-transform: none; color: #000; background: var(--cara); box-shadow: var(--alto); font-weight: 400 }
+.win th, .win td { border-bottom: 0; padding: 3px 8px }
+.win tr:nth-child(even) td { background: #f2f2f2 }
+.win .steps li { margin-bottom: 2px }
+.win details.log { border: 0 }
+.win details.log summary { padding: 2px 0 }
+.win details.log summary::before { content: "+"; width: 9px; height: 9px; font-size: 9px; line-height: 7px; text-align: center; border: 1px solid #808080; background: #fff; color: #000; margin-top: 2px; font-family: inherit }
+.win details.log[open] summary::before { content: "–" }
+.win details.log summary b { font-weight: 400; color: #000 }
+.win details.log p { color: #000; margin: 2px 0 6px 20px; font-size: 11px }
+.win .files { font-family: inherit }
+.win .flist { border-right: 0; margin: 3px }
+.win .flist h4 { background: none; color: #808080; font-size: 11px; letter-spacing: 0; font-weight: 400 }
+.win .flist button { box-shadow: none; min-width: 0; padding: 3px 8px; border-bottom: 0 }
+.win .flist button:hover { background: none; text-decoration: underline }
+.win .flist button[aria-current="true"] { background: #000080; color: #fff }
+.win .flist b { font-weight: 700; font-size: 11px } .win .flist small { font-size: 11px; opacity: .8 }
+.win .vbar { border-bottom: 0; color: #000; font-size: 11px; padding: 4px 6px }
+.win pre.code { font-family: "Courier New", monospace; font-size: 12px; color: #000; margin: 0 3px 3px }
+.win .led { background: #404040; box-shadow: inset 1px 1px #000 }
+.win .led.on { background: #ff0000; box-shadow: 0 0 4px #ff0000 } .win .led.blue.on { background: #0000ff; box-shadow: 0 0 4px #0000ff }
+.win .pins li { border-bottom: 1px dotted #808080 }
+.win .servo svg { color: #000 } .win .servo .base { stroke: #808080 } .win .servo .arm { stroke: #a00000 }
+.win .pill { border: 0; box-shadow: var(--hundido); border-radius: 0; padding: 2px 8px; background: #fff; color: #000 }
+.win .pill.live { color: #a00000 }
+.win .hint, .win .note { color: #000; font-size: 11px }
+.win .refs { color: #000; font-size: 11px }
+.win .goals li::before { background: #000 }
+.win blockquote { font-family: inherit; font-size: 14px; color: #000; border-left-color: #000080 }
+.win blockquote cite { font-family: inherit; color: #404040 }
+.win .deck, .win .concept, .win .docs-top { grid-template-columns: minmax(0, 1fr); gap: 16px }
+.win .t-screen, .win .t-pins, .win .t-servos { grid-column: span 6 }
+.win .t-serial, .win .t-link { grid-column: 1 / -1 }
+/* Bloc de notas: hoja blanca y letra de máquina */
+.win.notepad .win-cuerpo { background: #fff; padding: 6px 8px }
+.win.notepad, .win.notepad .win-cuerpo * { font-family: "Courier New", Courier, monospace }
+.win.notepad .win-titulo, .win.notepad .win-titulo *, .win.notepad .win-menu, .win.notepad .win-menu *, .win.notepad .win-estado, .win.notepad .win-estado * { font-family: "MS Sans 98", Tahoma, sans-serif }
+.win.notepad .win-cuerpo p, .win.notepad .win-cuerpo li { font-size: 13.5px; line-height: 1.5; max-width: 72ch }
+.win.notepad .sec-head h2 { font-size: 13.5px; text-transform: uppercase }
+.win.notepad h3 { font-size: 13.5px !important; text-transform: uppercase !important }
+.win.notepad blockquote { font-size: 13.5px; border-left: 0; padding-left: 0 }
+.win.notepad blockquote::before { content: "> " }
+/* Propiedades: diálogo con pestañas */
+.pestanas { display: none }
+.win .pestanas { display: flex; gap: 0; margin: -4px 0 14px; border-bottom: 1px solid #fff; box-shadow: 0 1px #808080 }
+.win .pestanas span { padding: 3px 12px 2px; box-shadow: inset 1px 1px #fff, inset -1px 0 #0a0a0a, inset -2px 0 #808080; margin-right: -1px; position: relative; top: 1px; background: var(--cara) }
+.win .pestanas span.on { padding-bottom: 4px; top: 0; z-index: 1 }
+.win.dialogo .win-cuerpo { padding-top: 10px }
+.win .ficha-obra { padding: 6px 10px; gap: 0 18px }
+.win .ficha-obra div { border-bottom: 1px solid #dfdfdf; padding: 5px 0; grid-template-columns: 80px 1fr }
+.win .ficha-obra dt { font-family: inherit; font-size: 11px; letter-spacing: 0; text-transform: none; color: #000; padding-top: 0 }
+.win .ficha-obra dd { color: #000 }
+
+.wrap { max-width: none }
+section.wrap { padding: 8px 0 24px }
+.sec-head { display: grid; gap: 10px; margin-bottom: 28px; max-width: 70ch }
+.kicker { font-family: var(--f-fig); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--vena) }
+.sec-head h2 { margin: 0; font-family: var(--f-texto); font-weight: 600; font-size: clamp(30px, 4vw, 46px); line-height: 1.05; letter-spacing: -.01em; color: var(--hueso); text-wrap: balance }
+.sec-head p { margin: 0; color: #a3aaa5 }
+.bandeja p { max-width: 68ch }
+.bandeja h3 { font-family: var(--f-texto); color: var(--hueso); font-weight: 600 }
+.mono { font-family: var(--f-mono) }
+.hint, .note { font-size: 13px; color: var(--tenue); margin: 0 }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.btn { display: inline-block; border: 1px solid #3a423f; background: transparent; padding: 7px 14px; font-family: var(--f-mono); font-size: 12.5px; color: var(--texto); text-decoration: none; border-radius: 2px }
+.btn:hover { border-color: var(--texto) }
+.btn[aria-pressed="true"] { background: var(--texto); color: var(--negro) }
+code { font-family: var(--f-mono); font-size: 12.5px; background: #161b1a; padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere }
+
+/* concepto */
+.concept { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px }
+.concept .wide { grid-column: 1 / -1 }
+.concept h3 { font-size: 20px; margin: 0 0 10px }
+blockquote { margin: 0; padding-left: 18px; border-left: 2px solid var(--vena); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.3; color: var(--hueso); max-width: 40ch }
+blockquote cite { display: block; margin-top: 10px; font-family: var(--f-mono); font-size: 12px; font-style: normal; color: var(--tenue) }
+.goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.goals li { padding-left: 16px; position: relative }
+.goals li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--vena) }
+.refs { font-size: 14px; color: #a3aaa5; padding-left: 18px }
+
+/* deck */
+.deck { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(230px, 1fr); gap: 28px; align-items: start }
+.glassframe { border: 1px solid var(--linea); padding: 12px; background: #080a0a }
+.bezel { background: #000; padding: 8px }
+.bezel canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; image-rendering: pixelated }
+.status { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--f-mono); font-size: 11.5px; color: #6f8a7e; padding-top: 8px }
+.controls { display: grid; gap: 22px; font-family: var(--f-mono) }
+.controls h3 { font-family: var(--f-mono); font-weight: 400; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue); margin: 0 0 10px }
+.dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 6px; width: max-content }
+.key { border: 1px solid #3a423f; background: #121615; border-radius: 50%; display: grid; place-items: center; font-size: 15px; touch-action: manipulation; user-select: none }
+.key:hover { border-color: #e7b9a2 }
+.key:active { background: #e7b9a2; color: var(--negro) }
+.dpad .u { grid-area: 1 / 2 } .dpad .l { grid-area: 2 / 1 } .dpad .r { grid-area: 2 / 3 } .dpad .d { grid-area: 3 / 2 }
+.touches { display: grid; gap: 8px }
+.touch { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; text-align: left; padding: 10px 14px; border: 1px solid #3a423f; background: #121615; border-radius: 18px 18px 18px 4px }
+.touch:hover { border-color: var(--cable) }
+.touch b { grid-row: span 2; color: var(--cable); font-weight: 400 }
+.touch span { color: var(--hueso) } .touch small { color: var(--tenue) }
+
+/* documentación */
+.docs-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-bottom: 32px }
+.docs-top > div { min-width: 0 }
+.docs-top .full { grid-column: 1 / -1 }
+.docs-top h3 { font-size: 19px; margin: 0 0 10px }
+.diagram { border: 1px solid var(--linea); padding: 8px; overflow-x: auto; background: #080a0a }
+.diagram svg { display: block; min-width: 700px; width: 100%; height: auto }
+.diagram text { font-family: var(--f-mono); font-size: 12px; fill: var(--texto) }
+.diagram .m { fill: var(--tenue); font-size: 11px }
+.diagram rect.n { fill: #121615; stroke: #3a423f }
+.diagram rect.h { fill: #1d1112; stroke: var(--vena) }
+.diagram path { fill: none; stroke: #6f7772; stroke-width: 1.5 }
+.tbl { overflow-x: auto; border: 1px solid var(--linea) }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--linea); vertical-align: top }
+th { font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--tenue) }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 8px }
+details.log { border-bottom: 1px solid var(--linea) }
+details.log summary { cursor: pointer; padding: 9px 0; list-style: none; display: flex; gap: 10px }
+details.log summary::-webkit-details-marker { display: none }
+details.log summary::before { content: "+"; font-family: var(--f-mono); color: var(--vena); width: 12px; flex: none }
+details.log[open] summary::before { content: "–" }
+details.log summary b { font-weight: 500; color: var(--hueso) }
+details.log p { color: #a3aaa5; margin: 0 0 12px 22px }
+.files { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); border: 1px solid var(--linea); font-family: var(--f-mono) }
+.flist { border-right: 1px solid var(--linea); max-height: 520px; overflow-y: auto }
+.flist h4 { margin: 0; padding: 9px 12px 5px; font-weight: 400; font-size: 10.5px; letter-spacing: .14em; color: var(--tenue); background: #101413 }
+.flist button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--linea); background: none; padding: 8px 12px }
+.flist button:hover { background: #141918 }
+.flist button[aria-current="true"] { background: var(--texto); color: var(--negro) }
+.flist b { display: block; font-weight: 500; font-size: 12.5px }
+.flist small { display: block; opacity: .7; font-size: 11.5px; line-height: 1.3 }
+.viewer { min-width: 0; display: grid; grid-template-rows: auto 1fr }
+.vbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px solid var(--linea); font-size: 12px; color: var(--tenue) }
+.vbar .btn { padding: 3px 9px; font-size: 11.5px }
+pre.code { margin: 0; padding: 14px; overflow: auto; max-height: 500px; font-size: 12px; line-height: 1.55; color: #c9d4cc; background: #070909 }
+.lic { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 32px }
+.lic > div { border: 1px solid var(--linea); padding: 14px 16px }
+.lic h4 { margin: 0 0 6px; font-family: var(--f-fig); font-weight: 400; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--vena) }
+.lic p { margin: 0 0 6px; font-size: 13.5px }
+
+/* gemelo */
+.twin { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; font-family: var(--f-mono) }
+.twin > div { min-width: 0; border: 1px solid var(--linea); padding: 14px; display: grid; gap: 12px; align-content: start }
+.t-screen, .t-pins, .t-servos { grid-column: span 4 } .t-serial { grid-column: span 8 } .t-link { grid-column: span 4 }
+.twin h3 { margin: 0; font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--tenue) }
+.pins { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12px }
+.pins li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dotted var(--linea); padding: 3px 0 }
+.led { width: 9px; height: 9px; border-radius: 50%; background: #2d3431; display: inline-block }
+.led.on { background: var(--vena); box-shadow: 0 0 8px var(--vena) }
+.led.blue.on { background: var(--cable); box-shadow: 0 0 8px var(--cable) }
+.twin .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px) }
+.servo { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; font-size: 12px }
+.servo svg { width: 96px; height: 60px; color: var(--texto) }
+.servo .arm { stroke: var(--vena); stroke-width: 4; stroke-linecap: round }
+.servo .base { stroke: #3a423f; stroke-width: 2; fill: none }
+.mini { background: #000; padding: 6px }
+.mini canvas { display: block; width: 100%; height: auto; image-rendering: pixelated }
+.monitor { background: #030404; color: #8ff08f; font-size: 12px; line-height: 1.5; height: 220px; overflow-y: auto; padding: 10px 12px }
+.monitor div { white-space: pre-wrap; word-break: break-all }
+.monitor .t { color: #4f6f58 } .monitor .src { color: var(--cable) }
+.pill { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--linea) }
+.pill.live { border-color: var(--vena); color: var(--vena) }
+
+/* obra */
+.ficha-obra { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; margin: 0 }
+.ficha-obra div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linea) }
+.ficha-obra dt { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--tenue); padding-top: 3px }
+.ficha-obra dd { margin: 0; color: var(--hueso) }
+
+/* ---------- pantallas angostas ---------- */
+@media (max-width: 900px) {
+  .deck, .concept, .docs-top { grid-template-columns: minmax(0, 1fr) }
+  .files { grid-template-columns: minmax(0, 1fr) }
+  .flist { border-right: 0; border-bottom: 1px solid var(--linea); max-height: 230px }
+  .t-screen, .t-pins, .t-servos, .t-serial, .t-link { grid-column: 1 / -1 }
+  .bahias { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34% minmax(0, 1fr) }
+  .sala { padding: 8px }
+  .marca span { font-size: 10px }
+  .win .t-screen, .win .t-pins, .win .t-servos { grid-column: 1 / -1 }
+  .bahia-win { padding: 12px 8px 10px }
+  .etq-txt span, .etq-txt i { display: none }
+  .visitante { display: none }
+  .ayuda { white-space: normal; width: calc(100% - 32px); text-align: center }
+}
+@media (max-width: 600px) {
+  .etq { display: none }
+  .reposo { top: 82px; right: auto; left: 16px; text-align: left }
+  .titulo { left: 16px; top: 22px }
+  .titulo h1 { font-size: 26px }
+  }
+
+/* ---------- morgue en primera persona ---------- */
+.morgue { position: absolute; inset: 0; touch-action: none }
+.morgue canvas { display: block; width: 100%; height: 100%; cursor: crosshair }
+.morgue.modo-examinar canvas { cursor: grab }
+.morgue.sin-3d { background: radial-gradient(ellipse 50% 35% at 50% 62%, #3a3c38, #050606 70%) }
+.morgue .ayuda { pointer-events: none; color: #7d847f; letter-spacing: .04em; text-shadow: 0 1px 2px #000 }
+.morgue .ayuda kbd { margin: 0 1px }
+.mira { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(232,235,230,.55); pointer-events: none; z-index: 4; transition: transform .2s, background .2s }
+.mira.activa { transform: scale(2.2); background: transparent; box-shadow: 0 0 0 1px var(--vena) }
+.rotulo { position: fixed; transform: translate(18px, 14px); pointer-events: none; z-index: 6; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #c9cec9; text-shadow: 0 1px 3px #000; white-space: nowrap }
+.rotulo b { font-family: var(--f-fig); font-weight: 400; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #fff }
+.acciones { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 6; display: flex; gap: 18px }
+.acciones button { background: none; border: 0; color: #9aa19b; font: inherit; font-size: 12px; letter-spacing: .06em; cursor: pointer; padding: 6px 10px; text-shadow: 0 1px 3px #000; white-space: nowrap }
+.acciones button:hover { color: #fff }
+.acciones kbd { margin-left: 8px; background: rgba(0,0,0,.55) }
+.morgue .ayuda kbd { background: rgba(0,0,0,.55) }
+.app.dormida .acciones, .app.dormida .rotulo, .app.dormida .mira { display: none }
