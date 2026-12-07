@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { aceroCepillado, azar, papel, pared, piso } from './texturas.js'
+import { aceroCepillado, azar, papel, pared, piso, sangre } from './texturas.js'
 
 // La sala: azulejos, heladeras de cadáveres, pileta, carrito de instrumental,
 // un negatoscopio en la pared y la mesa de autopsia bajo la lámpara quirúrgica.
@@ -213,6 +213,33 @@ export function crearMorgue(scene) {
     const cabeza = sombras(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.07, 0.22, 3, 0.03), goma))
     cabeza.position.set(-L / 2 + 0.2, Y + 0.035, 0); mesa.add(cabeza)
   }
+  // sangre: sobre la mesa, alrededor del cuerpo y corriendo hacia el desagüe; y en el piso
+  {
+    const mancha = (padre, tipo, sem, x, y, z, w, d, rz, op = 1) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshPhysicalMaterial({
+        map: sangre(tipo, sem), color: '#6e6e6e', transparent: true, opacity: op * 0.92, roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.12,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+      }))
+      m.rotation.set(-Math.PI / 2, 0, rz)
+      m.position.set(x, y, z)
+      m.receiveShadow = true
+      padre.add(m)
+    }
+    const Y = MESA.alto + 0.0012
+    mancha(mesa, 'charco', 3, -0.27, Y, 0.12, 0.34, 0.3, 0.4)
+    mancha(mesa, 'charco', 8, 0.24, Y, -0.17, 0.2, 0.17, 1.2, 0.9)
+    mancha(mesa, 'arrastre', 5, 0.55, Y, 0.05, 0.5, 0.3, 0.15)
+    mancha(mesa, 'arrastre', 9, -0.62, Y, -0.08, 0.36, 0.22, Math.PI + 0.3, 0.8)
+    mancha(mesa, 'salpicadura', 4, 0.05, Y, 0.27, 0.4, 0.22, 0.2)
+    mancha(mesa, 'salpicadura', 7, -0.45, Y, -0.25, 0.3, 0.2, 2.1, 0.85)
+    mancha(mesa, 'charco', 11, MESA.largo / 2 - 0.12, Y, 0, 0.13, 0.13, 0)
+    // piso: el charco que cae por el desagüe y gotas camino a la pileta
+    mancha(scene, 'charco', 12, 0.7, 0.003, MESA.z + 0.6, 0.5, 0.42, 0.6, 0.9)
+    mancha(scene, 'salpicadura', 13, 0.35, 0.003, MESA.z + 0.5, 0.7, 0.5, 1.4, 0.8)
+    mancha(scene, 'salpicadura', 14, 2.4, 0.003, -0.9, 0.6, 0.4, 0.3, 0.55)
+    mancha(scene, 'arrastre', 15, -0.4, 0.003, MESA.z + 0.75, 0.9, 0.35, -0.2, 0.6)
+  }
+
   // desagüe del piso bajo la mesa
   {
     const rejilla = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), new THREE.MeshStandardMaterial({ color: '#1d2020', metalness: 0.7, roughness: 0.5 }))

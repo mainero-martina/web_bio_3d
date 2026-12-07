@@ -3,6 +3,8 @@ import { getDeck } from '../deck/engine.js'
 
 // Cuando se apaga la luz, la pantallita de la máquina se abre hasta ocupar toda la ventana
 // y los ojos miran el cursor. Al despertar, vuelve a su lugar.
+const escala = (w, h) => (w / h < 1.1 ? w / 488 : Math.max(w / 480, h / 320))
+
 export default function PantallaGrande({ abierta, origen, onCerrada }) {
   const caja = useRef(null)
   const lienzo = useRef(null)
@@ -47,7 +49,8 @@ export default function PantallaGrande({ abierta, origen, onCerrada }) {
         const g = c.getContext('2d')
         g.imageSmoothingEnabled = false
         // llenar la ventana sin deformar (como "cover")
-        const k = Math.max(c.width / 480, c.height / 320)
+        // en horizontal llena la ventana; en vertical (celular) entra a lo ancho, con los dos ojos enteros
+        const k = escala(c.width, c.height)
         const w = 480 * k, h = 320 * k
         g.fillStyle = '#0f141e'
         g.fillRect(0, 0, c.width, c.height)
@@ -59,7 +62,10 @@ export default function PantallaGrande({ abierta, origen, onCerrada }) {
     tam()
     window.addEventListener('resize', tam)
     // los ojos siguen el cursor por toda la ventana
-    const mover = (e) => getDeck()?.setPointer({ x: (e.clientX / window.innerWidth) * 480, y: (e.clientY / window.innerHeight) * 320 })
+    const mover = (e) => {
+      const w = window.innerWidth, h = window.innerHeight, k = escala(w, h)
+      getDeck()?.setPointer({ x: 240 + (e.clientX - w / 2) / k, y: 160 + (e.clientY - h / 2) / k })
+    }
     window.addEventListener('pointermove', mover)
     loop()
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', tam); window.removeEventListener('pointermove', mover); getDeck()?.setPointer(null) }

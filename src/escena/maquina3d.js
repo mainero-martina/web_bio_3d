@@ -45,8 +45,9 @@ export function crearMaquina({ deck }) {
     for (let i = 0; i < p.count; i++) { const [r, gg, b] = f(p.getX(i), p.getY(i), p.getZ(i)); c[i * 3] = r; c[i * 3 + 1] = gg; c[i * 3 + 2] = b }
     g.setAttribute('color', new THREE.BufferAttribute(c, 3))
   }
-  const rojo = new THREE.MeshStandardMaterial({ color: '#c3231c', roughness: 0.38 })
-  const azul = new THREE.MeshStandardMaterial({ color: '#1f55c8', roughness: 0.38 })
+  // los cables son venas: húmedos, rojo arterial y azul venoso
+  const rojo = new THREE.MeshPhysicalMaterial({ color: '#7e1414', roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 })
+  const azul = new THREE.MeshPhysicalMaterial({ color: '#283a8c', roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 })
   const negro = new THREE.MeshStandardMaterial({ color: '#18191b', roughness: 0.5 })
   const metal = new THREE.MeshStandardMaterial({ color: '#c8c9c6', metalness: 0.9, roughness: 0.3 })
   const oro = new THREE.MeshStandardMaterial({ color: '#d0aa50', metalness: 0.85, roughness: 0.35 })
@@ -118,8 +119,41 @@ export function crearMaquina({ deck }) {
     return m
   }
   const cable = (padre, pts, mat, radio = 0.13) => {
-    const curva = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curva, Math.max(24, pts.length * 14), radio, 6), mat)
+    let curva = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'centripetal')
+    const largo = curva.getLength()
+    const vena = mat === rojo || mat === azul
+    const sem = rnd() * 100
+    if (vena) {
+      // flojo y orgánico: ondula de costado, nunca recto, y no se hunde en lo que tiene abajo
+      const ms = curva.getSpacedPoints(Math.max(6, Math.ceil(largo / 0.9)))
+      const N = ms.length - 1
+      ms.forEach((q, i) => {
+        if (i === 0 || i === N) return
+        const t = i / N, borde = Math.min(1, Math.min(i, N - i) / 2.5)
+        const amp = Math.min(3, 0.6 + largo * 0.07) * borde
+        q.x += (fbm(t * 3.2 + sem, 1.3, 91, 3) - 0.5) * 2.2 * amp
+        q.z += (fbm(t * 3.2 + sem, 3.7, 93, 3) - 0.5) * 2.2 * amp
+        q.y += Math.abs(fbm(t * 3.2 + sem, 2.1, 92, 3) - 0.5) * 0.9 * amp
+      })
+      curva = new THREE.CatmullRomCurve3(ms, false, 'centripetal')
+    }
+    const n = Math.max(24, Math.ceil(largo * 4)), rs = vena ? 8 : 6
+    const g = new THREE.TubeGeometry(curva, n, radio, rs)
+    if (vena) {
+      // grosor irregular, con algún abultamiento
+      const pos = g.attributes.position, c = new THREE.Vector3(), q = new THREE.Vector3()
+      for (let i = 0; i <= n; i++) {
+        curva.getPointAt(i / n, c)
+        const k = 0.75 + fbm(i * 0.12 + sem, 0.5, 94, 3) * 0.7
+        for (let j = 0; j <= rs; j++) {
+          const idx = i * (rs + 1) + j
+          q.fromBufferAttribute(pos, idx).sub(c).multiplyScalar(k).add(c)
+          pos.setXYZ(idx, q.x, q.y, q.z)
+        }
+      }
+      g.computeVertexNormals()
+    }
+    const m = new THREE.Mesh(g, mat)
     m.castShadow = true
     padre.add(m)
     return m
@@ -298,7 +332,7 @@ export function crearMaquina({ deck }) {
   const caraTTP = new THREE.MeshStandardMaterial({ map: ttp223(), roughness: 0.45, metalness: 0.05 })
   const dorsoTTP = new THREE.MeshStandardMaterial({ color: '#173f7c', roughness: 0.6 })
   const cantoTTP = new THREE.MeshStandardMaterial({ color: '#d9dbd2', roughness: 0.7 })
-  ;[[-13.4, -8.6], [0, -8.6], [13.4, -8.6]].forEach(([x, z], i) => {
+  ;[[-13.4, -5.4], [0, -5.4], [13.4, -5.4]].forEach(([x, z], i) => {
     const s = new THREE.Group()
     s.position.set(x, ARRIBA, z)
     s.rotation.y = [0.08, 0, -0.08][i]
@@ -466,15 +500,15 @@ export function crearMaquina({ deck }) {
       pts: [
         aBase(ardG, px, py + (sube ? 0.2 : -0.2), 0.95),
         aBase(ardG, px, py + (sube ? 0.9 : -0.9), 1.9 + k * 0.05),
-        aBase(ardG, -4.4 - k * 0.12, py * 0.3, 2.6 + (k % 3) * 0.15),
-        aBase(tapa, lx, 1.6, Z + 2.4 + (k % 4) * 0.2),
+        aBase(ardG, -4.4 - k * 0.12 - rnd() * 1.5, py * 0.3 - rnd() * 2.5, 2.6 + rnd() * 2.8),
+        aBase(tapa, lx + (rnd() - 0.5) * 1.5, 1.6 + rnd() * 1.5, Z + 2.4 + rnd() * 2.2),
         new THREE.Vector3(lx, ARRIBA + 0.55, -D / 2 + 1.6),
       ],
     }
   }
   // sobre el vidrio de arriba: del borde de atrás hasta el destino, apoyado
   const porArriba = (ini, fin, finAtras) => {
-    const medio = new THREE.Vector3((ini.lx + finAtras.x) / 2, ARRIBA + 0.3, Math.min(-D / 2 + 2.6, finAtras.z - 0.6))
+    const medio = new THREE.Vector3((ini.lx + finAtras.x) / 2 + (rnd() - 0.5) * 4, ARRIBA + 0.3 + rnd() * 0.6, Math.min(-D / 2 + 2.6, finAtras.z - 0.6) + (rnd() - 0.5) * 3)
     return [...ini.pts, new THREE.Vector3(ini.lx + (finAtras.x - ini.lx) * 0.15, ARRIBA + 0.32, -D / 2 + 2.4), medio, finAtras, fin]
   }
 
@@ -556,6 +590,7 @@ export function crearMaquina({ deck }) {
     }
     p.reposo = p.grupo.position.clone()
     p.original = p.grupo.position.clone()
+    p.padre = p.grupo.parent
     p.giroX = 0
     // las partes de la tapa están paradas: para acostarlas en la mesa hay que girarlas
     let o = p.grupo.parent, enTapa = false
@@ -602,7 +637,17 @@ export function crearMaquina({ deck }) {
       p.grupo.position.copy(local)
     },
     posicionMundo(id) { return partes[id].grupo.getWorldPosition(new THREE.Vector3()) },
-    agarrar(id, on) { partes[id].arrastrando = on },
+    agarrar(id, on) {
+      const p = partes[id]
+      p.arrastrando = on
+      if (!on) return
+      // la primera vez que se saca una parte de la tapa de vidrio, deja de viajar con ella
+      if (p.grupo.parent !== base && p.grupo.parent === pecho) {
+        base.attach(p.grupo)
+        p.reposo.copy(p.grupo.position)
+      }
+      p.movida = true
+    },
     // al soltarla fuera de la caja, la parte queda acostada sobre la mesa
     apoyar(id, alto) {
       const p = partes[id]
@@ -613,10 +658,15 @@ export function crearMaquina({ deck }) {
       w.y += alto - caja.min.y + 0.001
       this.llevar(id, w)
     },
-    fuera(id) { return partes[id].reposo.distanceTo(partes[id].original) > 0.5 },
+    fuera(id) { return !!partes[id].movida },
     huella() { base.updateMatrixWorld(true); const b = new THREE.Box3(); base.children.slice(0, 5).forEach((m) => b.expandByObject(m)); return b },
-    rearmar() { Object.values(partes).forEach((p) => { p.reposo.copy(p.original); p.giroX = 0 }) },
-    desarmada() { return Object.values(partes).some((p) => p.reposo.distanceTo(p.original) > 0.5) },
+    rearmar() {
+      Object.values(partes).forEach((p) => {
+        if (p.grupo.parent !== p.padre) p.padre.attach(p.grupo)
+        p.reposo.copy(p.original); p.giroX = 0; p.movida = false
+      })
+    },
+    desarmada() { return Object.values(partes).some((p) => p.movida) },
     // esquinas de la pantalla en el mundo, para la animación de los ojos a pantalla completa
     esquinasPantalla() {
       display.updateWorldMatrix(true, false)
@@ -637,7 +687,7 @@ export function crearMaquina({ deck }) {
         p.grupo.position.lerp(obj, 0.12)
         p.grupo.rotation.x += (p.giroX - p.grupo.rotation.x) * 0.15
       }
-      for (const c of cables) c.malla.visible = !c.partes.some((id) => partes[id].reposo.distanceTo(partes[id].original) > 0.5)
+      for (const c of cables) c.malla.visible = !c.partes.some((id) => partes[id].movida)
       // los ojos miran a quien está parado frente a la máquina
       if (camara && deck) {
         display.updateWorldMatrix(true, false)

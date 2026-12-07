@@ -273,3 +273,54 @@ export function ttp223() {
   })
   return (cache.ttp = t)
 }
+
+// manchas de sangre sobre fondo transparente: charco, arrastre o salpicadura
+export function sangre(tipo = 'charco', semilla = 1) {
+  const k = `sangre-${tipo}-${semilla}`
+  if (cache[k]) return cache[k]
+  const r = azar(semilla)
+  const t = lienzo(512, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h)
+    const mancha = (cx, cy, rad, irr, color) => {
+      g.fillStyle = color
+      g.beginPath()
+      const n = 40
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2
+        const rr = rad * (0.7 + fbm(Math.cos(a) * irr + semilla, Math.sin(a) * irr, semilla, 3) * 0.6)
+        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr
+        i ? g.lineTo(x, y) : g.moveTo(x, y)
+      }
+      g.fill()
+    }
+    const gota = (x, y, rad, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill() }
+    if (tipo === 'charco') {
+      // borde seco más oscuro, centro todavía húmedo
+      mancha(256, 256, 190, 2.2, 'rgba(58,6,6,.92)')
+      mancha(256, 256, 165, 2.2, 'rgba(96,10,10,.95)')
+      mancha(250, 250, 120, 1.8, 'rgba(104,12,10,.96)')
+      for (let i = 0; i < 26; i++) { const a = r() * 7, d = 190 + r() * 60; gota(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, 2 + r() * 9, 'rgba(80,8,8,.9)') }
+    } else if (tipo === 'arrastre') {
+      // pasada de un dedo o de un paño: franjas en una dirección
+      for (let i = 0; i < 14; i++) {
+        const y = 140 + r() * 230, x0 = 20 + r() * 60, x1 = 380 + r() * 110
+        const gr = g.createLinearGradient(x0, 0, x1, 0)
+        gr.addColorStop(0, 'rgba(100,10,10,.85)'); gr.addColorStop(0.7, 'rgba(85,8,8,.5)'); gr.addColorStop(1, 'rgba(70,6,6,0)')
+        g.strokeStyle = gr; g.lineWidth = 6 + r() * 22; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(x0, y); g.bezierCurveTo(x0 + 120, y + (r() - 0.5) * 30, x1 - 120, y + (r() - 0.5) * 40, x1, y + (r() - 0.5) * 30); g.stroke()
+      }
+      mancha(90, 255, 70, 2, 'rgba(90,9,9,.9)')
+    } else {
+      // salpicadura: gotas grandes con colas y muchas chicas
+      for (let i = 0; i < 9; i++) {
+        const x = 100 + r() * 312, y = 100 + r() * 312, rad = 8 + r() * 22
+        gota(x, y, rad, 'rgba(95,9,9,.92)')
+        const a = r() * 7
+        g.strokeStyle = 'rgba(95,9,9,.85)'; g.lineWidth = rad * 0.5; g.lineCap = 'round'
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * rad * 2.5, y + Math.sin(a) * rad * 2.5); g.stroke()
+      }
+      for (let i = 0; i < 120; i++) gota(r() * w, r() * h, 1 + r() * 4, `rgba(${70 + r() * 40},8,8,.85)`)
+    }
+  })
+  return (cache[k] = t)
+}
